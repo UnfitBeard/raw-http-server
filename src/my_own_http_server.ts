@@ -1,5 +1,7 @@
 // Use Node's global Buffer; no explicit import required
+import { rejects } from "assert";
 import * as net from "net";
+import { resolve } from "path";
 
 type TCPConn = {
   socket: net.Socket;
@@ -441,8 +443,6 @@ function readerFromConnLength(
   };
 }
 
-function createBufferedWriter(conn: TCPConn): BufferedWriter;
-
 main();
 
 async function encodeHTTPResp(resp: HTTPRes): Promise<Buffer> {
@@ -454,4 +454,38 @@ async function encodeHTTPResp(resp: HTTPRes): Promise<Buffer> {
 
   const body = resp.body.length > 0 ? await resp.body.read() : Buffer.from("");
   return Buffer.concat([Buffer.from(header, "latin1"), body]);
+}
+
+function createBufferedWriter(conn: TCPConn): BufferedWriter {
+  const waitForDrain = (): Promise<void> => {
+    return new Promise((resolve) => {
+      conn.socket.once("drain", resolve);
+    });
+  };
+
+  return {
+    async write(data: Buffer): Promise<void> {
+      return new Promise((resolve, reject) => {
+        const canContinue = conn.socket.write(data, (err) => {
+          if (err) {
+            return reject(err);
+          }
+          resolve();
+        });
+
+        if (!canContinue) {
+          console.log("Buffer full waiting for draining");
+          conn.socket.once("drain", resolve);
+        }
+      });
+    },
+
+    async flush(): Promise<void> {
+      if (conn.socket.writableLength > 0) {
+        console.log("[Flush called] Waiting for current buffer to empty");
+        await waitForDrain();
+      }
+      console.log("[Flush complete]");
+    },
+  };
 }

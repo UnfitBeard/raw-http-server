@@ -5,6 +5,8 @@
   "main": "index.js",
   "scripts": {
     "dev": "node --loader ts-node/esm src/my_own_http_server.ts",
+    "server": "node --loader ts-node/esm learning_modules/server.ts",
+    "client": "node --loader ts-node/esm learning_modules/client.ts",
     "test": "jest"
   },
   "keywords": [],
