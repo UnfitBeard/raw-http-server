@@ -4,26 +4,24 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "nodemon --watch './' --ext ts --exec 'node --loader ts-node/socket.ts'",
+    "dev": "node --loader ts-node/esm src/my_own_http_server.ts",
     "test": "jest"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "dependencies": {
-    "nodemon": "^3.1.10"
-  },
   "type": "module",
   "devDependencies": {
     "@babel/core": "^7.27.4",
     "@babel/preset-env": "^7.27.2",
     "@babel/preset-typescript": "^7.27.1",
     "@jest/globals": "^30.0.2",
-    "@types/node": "^22.15.18",
+    "@types/node": "^22.19.1",
     "babel-jest": "^30.0.2",
     "jest": "^30.0.2",
+    "nodemon": "^3.1.11",
     "ts-jest": "^29.4.0",
     "ts-node": "^10.9.2",
-    "typescript": "^5.8.3"
+    "typescript": "^5.9.3"
   }
 }
